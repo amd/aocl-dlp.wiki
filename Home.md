@@ -29,6 +29,9 @@ AOCL-DLP is a high-performance library designed to provide optimized deep learni
 - [🔒 Security Policy](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/SECURITY.md)
 - [💬 Support Resources](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/SUPPORT.md)
 
+### Development Tools & Coverage
+- [📊 Code Coverage Tools](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/scripts/tools/README_coverage.md) - Comprehensive coverage analysis and HTML report generation
+
 ## 🔧 API Documentation
 
 ### Core APIs (C Interface)
