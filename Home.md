@@ -43,12 +43,12 @@ High-performance General Matrix Multiplication operations supporting various dat
 - **Integer Operations**: `u8s8s32os32`, `u8s8s32os8`, `u8s8s32ou8`, `u8s8s32of32`, `u8s8s32obf16`
 - **Signed Integer**: `s8s8s32os32`, `s8s8s32os8`, `s8s8s32ou8`, `s8s8s32of32`, `s8s8s32obf16`
 
-**📖 Detailed API Reference**: [Doxygen API Documentation](https://amd-aocl.github.io/aocl-dlp/api/aocl_gemm_interface_apis.html)
+**📖 Detailed API Reference**: [GEMM API Documentation](https://amd-aocl.github.io/aocl-dlp/api/gemm/index.html)
 
 #### Batch GEMM API
 Optimized batch processing for multiple GEMM operations with support for all data type combinations.
 
-**📖 Detailed API Reference**: [Doxygen Batch GEMM Documentation](https://amd-aocl.github.io/aocl-dlp/api/batch_gemm.html)
+**📖 Detailed API Reference**: [Batch GEMM Documentation](https://amd-aocl.github.io/aocl-dlp/api/gemm/index.html#batch-gemm-operations)
 
 #### Post-Operations API
 Comprehensive post-processing operations that can be chained with GEMM:
@@ -58,14 +58,14 @@ Comprehensive post-processing operations that can be chained with GEMM:
 - **SCALE**: Scaling operations
 - **MATRIX_ADD/MUL**: Matrix operations with scaling
 
-**📖 Detailed API Reference**: [Doxygen Post-Operations Documentation](https://amd-aocl.github.io/aocl-dlp/api/aocl_gemm_post_ops.html)
+**📖 Detailed API Reference**: [Post-Operations Documentation](https://amd-aocl.github.io/aocl-dlp/api/post_ops/index.html)
 
 #### Quantization API
 Specialized symmetric quantization routines:
 - `s8s8s32of32_sym_quant`
 - `s8s8s32obf16_sym_quant`
 
-**📖 Detailed API Reference**: [Doxygen Quantization Documentation](https://amd-aocl.github.io/aocl-dlp/api/quantization.html)
+**📖 Detailed API Reference**: [Quantization Documentation](https://amd-aocl.github.io/aocl-dlp/api/gemm/index.html#symmetric-quantization-gemm)
 
 #### Utility Functions API
 Standalone mathematical operations:
@@ -73,24 +73,24 @@ Standalone mathematical operations:
 - `gelu_erf_f32` - GELU activation with erf approximation  
 - `softmax_f32` - Softmax function for float
 
-**📖 Detailed API Reference**: [Doxygen Utility Functions Documentation](https://amd-aocl.github.io/aocl-dlp/api/aocl_util_interface_apis.html)
+**📖 Detailed API Reference**: [Utility Functions Documentation](https://amd-aocl.github.io/aocl-dlp/api/utils/index.html)
 
 #### Eltwise Operations API
 Specialized element-wise operations supporting various input/output type combinations:
 - `bf16of32`, `bf16obf16`, `f32of32`, `f32obf16`, `f32os32`, `f32os8`
 
-**📖 Detailed API Reference**: [Doxygen Eltwise Operations Documentation](https://amd-aocl.github.io/aocl-dlp/api/aocl_eltwise_ops_interface_apis.html)
+**📖 Detailed API Reference**: [Eltwise Operations Documentation](https://amd-aocl.github.io/aocl-dlp/api/eltwise/index.html)
 
 ### Library Management API
 Essential functions for library initialization, cleanup, and configuration.
 
-**📖 Detailed API Reference**: [Doxygen Library Interface Documentation](https://amd-aocl.github.io/aocl-dlp/api/aocl_lib_interface_apis.html)
+**📖 Detailed API Reference**: [Library Interface Documentation](https://amd-aocl.github.io/aocl-dlp/api/library/index.html)
 
 ## 📋 Complete API Reference
 
 ### Comprehensive Documentation
-- **🔗 [Complete Doxygen API Documentation](https://amd-aocl.github.io/aocl-dlp/)** - Full API reference with detailed function descriptions
-- **🔗 [Sphinx Documentation](https://amd-aocl.github.io/aocl-dlp/sphinx/)** - User guide and tutorials
+- **🔗 [Complete API Documentation](https://amd-aocl.github.io/aocl-dlp/api/index.html)** - Full API reference with detailed function descriptions
+- **🔗 [API Overview](https://amd-aocl.github.io/aocl-dlp/api/overview.html)** - User guide and tutorials
 
 ## 💡 Examples and Tutorials
 
@@ -116,9 +116,9 @@ Explore practical implementations and usage patterns:
 - **🔄 [Matrix Reordering](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/matrix_reorder.c)**
 
 ### Tutorial Documentation
-- **🔗 [Getting Started Tutorial](https://amd-aocl.github.io/aocl-dlp/sphinx/tutorials/getting_started.html)**
-- **🔗 [Performance Optimization Guide](https://amd-aocl.github.io/aocl-dlp/sphinx/tutorials/performance.html)**
-- **🔗 [Advanced Usage Patterns](https://amd-aocl.github.io/aocl-dlp/sphinx/tutorials/advanced.html)**
+- **🔗 [Getting Started Tutorial](https://amd-aocl.github.io/aocl-dlp/api/overview.html)**
+- **🔗 [Performance Optimization Guide](https://amd-aocl.github.io/aocl-dlp/api/overview.html)**
+- **🔗 [Advanced Usage Patterns](https://amd-aocl.github.io/aocl-dlp/api/overview.html)**
 
 ## 🧪 Testing and Validation
 
@@ -128,7 +128,7 @@ Comprehensive testing suite for validation and performance benchmarking:
 - **Performance Benchmarks** - Speed and accuracy measurements
 - **Correctness Validation** - Numerical accuracy verification
 
-**📖 Testing Documentation**: [Testing Framework Guide](https://amd-aocl.github.io/aocl-dlp/sphinx/testing/framework.html)
+**📖 Testing Documentation**: [Testing Framework Guide](https://amd-aocl.github.io/aocl-dlp/api/overview.html)
 
 ## 🏗️ Development Resources
 
