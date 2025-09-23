@@ -143,6 +143,9 @@ Comprehensive testing suite for validation and performance benchmarking:
 - **Pre-commit Hooks** - Automated code quality checks
 - **Continuous Integration** - Automated testing and validation
 
+### Advanced Development
+- **🔧 [JIT Code Generation Guide](Jit)** - Just-In-Time compilation system for runtime optimization and kernel debugging
+
 ## ⚡ Performance and Hardware Support
 
 ### Optimized for AMD Hardware
