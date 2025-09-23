@@ -184,6 +184,5 @@ export OMP_WAIT_POLICY=active
 ## See Also
 
 - [Performance Guide](Performance-Guide) - Detailed performance optimization strategies
-- [User Guide](User-Guide) - General usage instructions
 - [GEMM Guide](GEMM-Guide) - Specific GEMM operation optimization
 - [DLP Testing](DLP-Testing) - Testing and validation procedures
