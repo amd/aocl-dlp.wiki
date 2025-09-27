@@ -50,12 +50,11 @@ AOCL-DLP leverages OpenMP for parallel execution. The following OpenMP environme
 
 | Variable | Type | Description | Example Values |
 |---|---|---|---|
-| `OMP_SCHEDULE` | String | Sets the scheduling type for loops. | `static`, `dynamic`, `guided`, `auto` |
+| `OMP_WAIT_POLICY` | String | Sets the behavior of idle threads. Recommended: `active` for best performance. | `active`, `passive` |
 | `OMP_DYNAMIC` | Boolean | Enables dynamic adjustment of thread count. | `true`, `false` |
 | `OMP_NESTED` | Boolean | Enables nested parallelism (deprecated, use `OMP_MAX_ACTIVE_LEVELS`). | `true`, `false` |
 | `OMP_MAX_ACTIVE_LEVELS` | Integer | Maximum number of nested parallel regions. | `1`, `2`, `3` |
 | `OMP_STACKSIZE` | Size | Sets the stack size for OpenMP threads. | `4M`, `8M`, `16M` |
-| `OMP_WAIT_POLICY` | String | Sets the behavior of idle threads. | `active`, `passive` |
 
 ### GNU OpenMP (GOMP) Specific Variables
 
@@ -94,8 +93,8 @@ export AOCL_ENABLE_INSTRUCTIONS=zen3
 export OMP_PROC_BIND=close
 export OMP_PLACES=cores
 
-# Use static scheduling for better cache locality
-export OMP_SCHEDULE=static
+# Use active wait policy for better performance
+export OMP_WAIT_POLICY=active
 
 # Bind to specific cores (0-15)
 export GOMP_CPU_AFFINITY="0-15"
@@ -111,19 +110,75 @@ export AOCL_ENABLE_LPGEMM_LOGGER=1
 export OMP_WAIT_POLICY=active
 ```
 
+### Recommended Production Command
+
+For optimal AOCL-DLP performance on multi-socket systems, use this comprehensive command template:
+
+```bash
+# Optimal configuration for second socket with 128 cores
+# Adjust OMP_NUM_THREADS based on your system's core count per socket
+OMP_WAIT_POLICY=active \
+OMP_NUM_THREADS=128 \
+OMP_PLACES=cores \
+OMP_PROC_BIND=close \
+numactl --cpunodebind=1 --interleave=1 \
+./your_application
+```
+
+**Parameter Explanation:**
+
+- `OMP_WAIT_POLICY=active` - Keeps threads active for best benchmark performance
+- `OMP_NUM_THREADS=128` - Set to total cores in target socket (machine dependent)
+- `OMP_PLACES=cores` - Bind threads to physical cores for better locality
+- `OMP_PROC_BIND=close` - Keep threads close together within the socket
+- `numactl --cpunodebind=1` - Bind to NUMA node 1 (second socket)
+- `numactl --interleave=1` - Interleave memory allocation within node 1
+
+### NUMA-Optimized Examples
+
+```bash
+# Multi-socket system - bind to specific NUMA node with interleaved memory
+# Example: 128 cores total, using second socket (cores 64-127, NUMA node 1)
+export OMP_WAIT_POLICY=active
+export OMP_NUM_THREADS=128
+export OMP_PLACES=cores
+export OMP_PROC_BIND=close
+numactl --cpunodebind=1 --interleave=1 ./your_application
+
+# Alternative: Bind to specific core range
+export OMP_WAIT_POLICY=active
+export OMP_NUM_THREADS=64
+export OMP_PLACES=cores
+export OMP_PROC_BIND=close
+numactl -C 64-127 --interleave=1 ./your_application
+
+# Single-socket system - keep threads and memory local
+export OMP_WAIT_POLICY=active
+export OMP_PROC_BIND=close
+export OMP_PLACES=cores
+export OMP_NUM_THREADS=16
+numactl --cpunodebind=0 --membind=0 ./your_application
+```
+
 ## Performance Recommendations
 
 ### For Multi-Socket Systems
-- Use `OMP_PROC_BIND=spread` to distribute threads across sockets
-- Set `OMP_PLACES=sockets` for coarse-grained parallelism
+- Use `OMP_PROC_BIND=close` with `numactl --cpunodebind` to bind to specific NUMA nodes
+- Set `OMP_PLACES=cores` for fine-grained thread control
+- Use `numactl --interleave` for memory interleaving across NUMA nodes
+- Set `OMP_WAIT_POLICY=active` for optimal performance
+- Consider binding to the second socket for better performance (machine dependent)
 
 ### For Single-Socket Systems
 - Use `OMP_PROC_BIND=close` to keep threads near each other
 - Set `OMP_PLACES=cores` for better cache locality
+- Set `OMP_WAIT_POLICY=active` for reduced thread wake-up overhead
+- Use `numactl --cpunodebind=0 --membind=0` for local memory binding
 
 ### For Memory-Bound Workloads
 - Consider using fewer threads than physical cores
-- Use `OMP_SCHEDULE=static` for predictable memory access patterns
+- Set `OMP_WAIT_POLICY=active` for consistent thread responsiveness
+- Use numactl for optimal memory placement
 
 ### For Compute-Bound Workloads
 - Use all available cores with `OMP_NUM_THREADS=<core_count>`
@@ -149,7 +204,8 @@ export OMP_WAIT_POLICY=active
 **Problem**: Inconsistent performance across runs  
 **Solution**:
 - Set `OMP_WAIT_POLICY=active` to keep threads spinning
-- Use `OMP_SCHEDULE=static` for deterministic work distribution
+- Ensure consistent thread affinity with `OMP_PROC_BIND=close`
+- Use numactl for consistent NUMA binding
 - Disable CPU frequency scaling during benchmarks
 
 ### Threading Issues

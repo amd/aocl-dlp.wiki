@@ -353,21 +353,68 @@ ctest --output-on-failure
 - Consider warm-up iterations for consistent cache behavior
 
 ### Environment Optimization
+
+#### CPU Configuration
 ```bash
-# Set CPU frequency scaling
+# Set CPU frequency scaling for consistent performance
 echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
 
-# Disable turbo boost for consistent results
+# Disable turbo boost for consistent results (Intel systems)
 echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
 
-# Set process affinity
-taskset -c 0-3 ./bench/bench_gemm -f your_config.yaml
+# For AMD systems, disable boost
+echo 0 | sudo tee /sys/devices/system/cpu/cpufreq/boost
+```
+
+#### NUMA-Optimized Benchmarking
+For optimal benchmark results on multi-socket systems:
+
+```bash
+# Recommended approach: Bind to second socket with active wait policy
+OMP_WAIT_POLICY=active \
+OMP_NUM_THREADS=128 \
+OMP_PLACES=cores \
+OMP_PROC_BIND=close \
+numactl --cpunodebind=1 --interleave=1 \
+./bench/bench_gemm -f bench/configs/gemm_bench_f32_basic_config.yaml
+
+# Alternative: Bind to specific core range  
+OMP_WAIT_POLICY=active \
+OMP_NUM_THREADS=64 \
+OMP_PLACES=cores \
+OMP_PROC_BIND=close \
+numactl -C 64-127 --interleave=1 \
+./bench/bench_gemm -f your_config.yaml
+
+# Single-socket optimization
+OMP_WAIT_POLICY=active \
+OMP_PROC_BIND=close \
+OMP_PLACES=cores \
+numactl --cpunodebind=0 --membind=0 \
+./bench/bench_gemm -f your_config.yaml
+```
+
+#### Essential Environment Variables
+```bash
+# Always set for optimal benchmark performance
+export OMP_WAIT_POLICY=active
+export OMP_PROC_BIND=close  
+export OMP_PLACES=cores
+
+# Set appropriate thread count (adjust for your system)
+export OMP_NUM_THREADS=128
+
+# Force optimal instruction set if needed
+export AOCL_ENABLE_INSTRUCTIONS=avx512
 ```
 
 ### Memory and Cache Considerations
 - **Cache Effects**: Use matrix sizes that exceed L3 cache for realistic performance
 - **Memory Bandwidth**: Monitor memory utilization during large matrix benchmarks
-- **NUMA Awareness**: Consider NUMA topology for multi-socket systems
+- **NUMA Awareness**: **Critical for multi-socket systems** - always use numactl for consistent results
+  - Use `lstopo` to understand your system's NUMA topology
+  - Monitor with `numastat` during benchmarks to verify proper placement
+- **Memory Interleaving**: Use `--interleave` for better bandwidth utilization on large matrices
 
 ## Automated Performance Regression Testing
 
@@ -403,10 +450,14 @@ taskset -c 0-3 ./bench/bench_gemm -f your_config.yaml
 ## Troubleshooting Common Issues
 
 ### Performance Inconsistency
+- **Check OpenMP configuration**: Always use `OMP_WAIT_POLICY=active` for benchmarks
+- **Verify NUMA binding**: Use `numactl --cpunodebind=1` for second socket binding
+- **Check thread affinity**: Set `OMP_PROC_BIND=close` and `OMP_PLACES=cores`
 - Check system load and background processes
 - Verify CPU frequency scaling settings
-- Ensure consistent thermal conditions
+- Ensure consistent thermal conditions  
 - Use multiple benchmark repetitions
+- **Monitor NUMA placement**: Use `numastat` to verify memory allocation
 
 ### Configuration Errors
 - Validate YAML syntax using online YAML validators
