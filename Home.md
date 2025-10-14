@@ -92,6 +92,23 @@ Essential functions for library initialization, cleanup, and configuration.
 - **🔗 [Complete API Documentation](https://amd-aocl.github.io/aocl-dlp/api/index.html)** - Full API reference with detailed function descriptions
 - **🔗 [API Overview](https://amd-aocl.github.io/aocl-dlp/api/overview.html)** - User guide and tutorials
 
+## 🚀 Getting Started
+
+### Quick Start
+- **⚡ [Quick Start Guide](Quick-Start)** - **NEW USERS START HERE!** Get up and running in 5 minutes
+  - Installation
+  - Your first AOCL-DLP program
+  - Build and run examples
+  - Common first-time issues
+
+### Integration Guide
+- **📖 [Integration Guide](Integration-Guide)** - **COMPREHENSIVE REFERENCE** for integrating AOCL-DLP into your application
+  - CMake package integration (recommended)
+  - Manual linking instructions  
+  - Static vs dynamic linking (including critical `--whole-archive` flag)
+  - Complete working examples
+  - Troubleshooting & FAQ
+
 ## 💡 Examples and Tutorials
 
 ### Code Examples
