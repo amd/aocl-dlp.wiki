@@ -89,7 +89,7 @@ Essential functions for library initialization, cleanup, and configuration.
 ## 📋 Complete API Reference
 
 ### Comprehensive Documentation
-- **🔗 [Complete API Documentation](https://amd-aocl.github.io/aocl-dlp/api/index.html)** - Full API reference with detailed function descriptions
+- **🔗 [Complete API Documentation](https://amd-aocl.github.io/aocl-dlp/api/overview.html#api-categories)** - Full API reference with detailed function descriptions
 - **🔗 [API Overview](https://amd-aocl.github.io/aocl-dlp/api/overview.html)** - User guide and tutorials
 
 ## 🚀 Getting Started

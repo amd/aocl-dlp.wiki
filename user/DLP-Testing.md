@@ -27,9 +27,9 @@ To build the tests:
     ```
 3. Configure the build with tests enabled:
     ```bash
-    cmake -DBUILD_TESTING=ON -DDLP_CTEST_DISABLED=OFF ..
+    cmake -DBUILD_TESTING=ON -DDLP_TESTING_CTEST_DISABLED=OFF ..
     ```
-    **Note**: CTest is disabled by default in AOCL-DLP. The `-DDLP_CTEST_DISABLED=OFF` flag is required to enable test execution.
+    **Note**: CTest is disabled by default in AOCL-DLP. The `-DDLP_TESTING_CTEST_DISABLED=OFF` flag is required to enable test execution.
 4. Build the tests:
     ```bash
     make -j$(nproc)
