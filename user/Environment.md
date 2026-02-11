@@ -26,7 +26,17 @@ AOCL-DLP follows a specific precedence order when determining the number of thre
 
 | Variable | Type | Description | Supported Values |
 |---|---|---|---|
-| `AOCL_ENABLE_INSTRUCTIONS` | String | Forces the library to use specific instruction sets, overriding auto-detection. Case-insensitive. | `zen5`, `zen4`, `zen3`, `zen2`, `zen`, `avx512`, `avx2`, `avx`, `sse4_2`, `sse4_1`, `sse4a`, `sse4`, `ssse3`, `sse3`, `sse2` |
+| `AOCL_ENABLE_INSTRUCTIONS` | String | Forces the library to use specific instruction sets, overriding auto-detection depending on whether the datatype support. Case-insensitive. | `zen5`, `zen4`, `zen3`, `zen2`, `zen`, `avx512`,`avx512_ymm`, `avx2`, `avx`, `sse4_2`, `sse4_1`, `sse4a`, `sse4`, `ssse3`, `sse3`, `sse2` |
+
+#### Miscellaneous Notes
+
+**Datatype-Specific Behavior with `AOCL_ENABLE_INSTRUCTIONS = avx512_ymm`:**
+
+- **`avx512_ymm`**: This option is **only applicable for float32 (f32) datatypes**. It forces the use of 256-bit YMM registers on AVX512-capable architectures, which can be beneficial in certain scenarios where 256-bit operations provide better performance than 512-bit operations.
+
+- **Other datatypes (bf16, int8)**: These datatypes will use the default AVX512 implementation when `avx512` is specified, regardless of the `avx512_ymm` setting. The `avx512_ymm` option has no effect on these datatypes.
+
+- **BFloat16 fallback behavior**: When BFloat16 operations are rerouted to float32 due to hardware limitations, they will use the default AVX512 implementation, even if `avx512_ymm` is specified.
 
 ### Debugging and Logging
 
