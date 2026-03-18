@@ -5,7 +5,7 @@ Practical tips to get the best out of AOCL-DLP for optimal performance on AMD pr
 ## Threading Optimization
 
 ### Thread Count Configuration
-- Set threads appropriately using [dlp_thread_set_num_threads](https://amd-aocl.github.io/aocl-dlp/api/library/#fn-dlp-thread-set-num-threads)
+- Set threads appropriately using [dlp_thread_set_num_threads](https://amd.github.io/aocl-dlp/api/library/#fn-dlp-thread-set-num-threads)
 - Use `DLP_NUM_THREADS` environment variable for global control
 - For GEMM operations, consider 2D thread decomposition with `DLP_IC_NT` and `DLP_JC_NT`
 

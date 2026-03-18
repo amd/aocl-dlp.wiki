@@ -166,4 +166,4 @@ These can be attached to `dlp_metadata_t` as:
 - **[GEMM Guide](GEMM-Guide)** -- All GEMM variants and parameter details
 - **[Post-Ops Guide](Post-Ops-Guide)** -- SCALE and BIAS post-ops for dequantization
 - **[Examples](Examples-and-Tutorials)** -- `quantization.c`, `simple_gemm_s8.c`
-- **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/gemm/)** -- Generated API docs
+- **[API Reference](https://amd.github.io/aocl-dlp/api/gemm/)** -- Generated API docs

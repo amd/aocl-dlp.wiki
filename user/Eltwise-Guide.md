@@ -110,4 +110,4 @@ aocl_gemm_eltwise_ops_bf16of32(
 - **[Post-Ops Guide](Post-Ops-Guide)** -- Fusing operations with GEMM
 - **[GEMM Guide](GEMM-Guide)** -- GEMM data types and parameters
 - **[Examples](Examples-and-Tutorials)** -- `eltwise_ops.c`
-- **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/eltwise/)** -- Generated documentation
+- **[API Reference](https://amd.github.io/aocl-dlp/api/eltwise/)** -- Generated documentation

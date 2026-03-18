@@ -1,6 +1,6 @@
 # Examples and Tutorials
 
-AOCL-DLP ships with example programs in the [`examples/classic/`](https://github.com/AMD-AOCL/aocl-dlp/tree/amd-main/examples/classic) directory. Build them with:
+AOCL-DLP ships with example programs in the [`examples/classic/`](https://github.com/amd/aocl-dlp/tree/dev/examples/classic) directory. Build them with:
 
 ```bash
 cd aocl-dlp
@@ -17,41 +17,41 @@ Compiled examples are in `build/examples/classic/`.
 
 | Example | Description | Key concepts |
 |---------|-------------|-------------|
-| [`simple_gemm_f32.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_f32.c) | Float32 matrix multiplication | Basic GEMM call, row-major layout |
-| [`simple_gemm_bf16.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_bf16.c) | BFloat16 GEMM | BF16 input type, f32 accumulation |
-| [`simple_gemm_s8.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_s8.c) | Signed int8 GEMM | Integer quantized GEMM |
+| [`simple_gemm_f32.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_f32.c) | Float32 matrix multiplication | Basic GEMM call, row-major layout |
+| [`simple_gemm_bf16.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_bf16.c) | BFloat16 GEMM | BF16 input type, f32 accumulation |
+| [`simple_gemm_s8.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_s8.c) | Signed int8 GEMM | Integer quantized GEMM |
 
 ### Mixed Precision
 
 | Example | Description | Key concepts |
 |---------|-------------|-------------|
-| [`simple_gemm_bf16s8.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_bf16s8.c) | BF16 activations with int8 weights | Mixed-precision, on-the-fly quantization |
-| [`simple_gemm_f32s8.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_f32s8.c) | F32 activations with int8 weights | Mixed-precision quantized inference |
+| [`simple_gemm_bf16s8.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_bf16s8.c) | BF16 activations with int8 weights | Mixed-precision, on-the-fly quantization |
+| [`simple_gemm_f32s8.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_f32s8.c) | F32 activations with int8 weights | Mixed-precision quantized inference |
 
 ### Post-Operations
 
 | Example | Description | Key concepts |
 |---------|-------------|-------------|
-| [`simple_gemm_with_bias.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_with_bias.c) | GEMM with fused bias addition | `dlp_metadata_t`, BIAS post-op |
-| [`simple_gemm_with_relu.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/simple_gemm_with_relu.c) | GEMM with fused ReLU activation | ELTWISE post-op, RELU |
-| [`post_ops_combinations.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/post_ops_combinations.c) | Multiple chained post-operations | Chaining BIAS + ELTWISE, seq_vector |
+| [`simple_gemm_with_bias.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_with_bias.c) | GEMM with fused bias addition | `dlp_metadata_t`, BIAS post-op |
+| [`simple_gemm_with_relu.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_with_relu.c) | GEMM with fused ReLU activation | ELTWISE post-op, RELU |
+| [`post_ops_combinations.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/post_ops_combinations.c) | Multiple chained post-operations | Chaining BIAS + ELTWISE, seq_vector |
 
 ### Batch & Advanced
 
 | Example | Description | Key concepts |
 |---------|-------------|-------------|
-| [`batch_gemm.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/batch_gemm.c) | Batch GEMM for multiple matrices | `aocl_batch_gemm_*`, group_count |
-| [`matrix_reorder.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/matrix_reorder.c) | Pre-reorder weights for repeated use | `aocl_reorder_*`, mem_format_b = 'R' |
-| [`quantization.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/quantization.c) | Symmetric quantization workflow | `DLP_SYMM_STAT_QUANT`, sym_quant APIs |
-| [`eltwise_ops.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/eltwise_ops.c) | Standalone element-wise operations | `aocl_gemm_eltwise_ops_*` |
+| [`batch_gemm.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/batch_gemm.c) | Batch GEMM for multiple matrices | `aocl_batch_gemm_*`, group_count |
+| [`matrix_reorder.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/matrix_reorder.c) | Pre-reorder weights for repeated use | `aocl_reorder_*`, mem_format_b = 'R' |
+| [`quantization.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/quantization.c) | Symmetric quantization workflow | `DLP_SYMM_STAT_QUANT`, sym_quant APIs |
+| [`eltwise_ops.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/eltwise_ops.c) | Standalone element-wise operations | `aocl_gemm_eltwise_ops_*` |
 
 ### Multi-Instance & Utilities
 
 | Example | Description | Key concepts |
 |---------|-------------|-------------|
-| [`multi_instance_gemm_f32.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/multi_instance_gemm_f32.c) | Multiple GEMM instances in parallel | Thread-local settings, concurrent calls |
-| [`multi_instance_gemm_u8s8.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/multi_instance_gemm_u8s8.c) | Multi-instance quantized GEMM | Parallel quantized inference |
-| [`version.c`](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/examples/classic/version.c) | Query library version | `dlp_version_query()` |
+| [`multi_instance_gemm_f32.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/multi_instance_gemm_f32.c) | Multiple GEMM instances in parallel | Thread-local settings, concurrent calls |
+| [`multi_instance_gemm_u8s8.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/multi_instance_gemm_u8s8.c) | Multi-instance quantized GEMM | Parallel quantized inference |
+| [`version.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/version.c) | Query library version | `dlp_version_query()` |
 
 ## Suggested Learning Path
 

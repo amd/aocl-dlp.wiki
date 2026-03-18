@@ -138,7 +138,7 @@ dlp_version_query(&major, &minor, &patch);
 printf("AOCL-DLP version: %d.%d.%d\n", major, minor, patch);
 ```
 
-See the `version.c` example in the [examples directory](https://github.com/AMD-AOCL/aocl-dlp/tree/amd-main/examples/classic).
+See the `version.c` example in the [examples directory](https://github.com/amd/aocl-dlp/tree/dev/examples/classic).
 
 ### How do I check for errors after a GEMM call?
 

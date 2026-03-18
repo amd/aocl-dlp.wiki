@@ -28,7 +28,7 @@ AOCL-DLP supports multiple precision formats:
 | int32 | 32 | `int32_t` | Integer accumulation |
 
 For the full type combination matrix, see the [GEMM Guide](GEMM-Guide).
-Type definitions are in [`dlp_base_types.h`](https://amd-aocl.github.io/aocl-dlp/api/types/).
+Type definitions are in [`dlp_base_types.h`](https://amd.github.io/aocl-dlp/api/types/).
 
 ## BFloat16 Fallback Behavior
 
@@ -119,4 +119,4 @@ dlp_version_query(&major, &minor, &patch);
 - **[GEMM Guide](GEMM-Guide)** -- Data types, parameters, reordering
 - **[Post-Ops Guide](Post-Ops-Guide)** -- Fused post-operations
 - **[Quick Start](Quick-Start)** -- Build and run your first program
-- **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/)** -- Generated docs
+- **[API Reference](https://amd.github.io/aocl-dlp/api/)** -- Generated docs

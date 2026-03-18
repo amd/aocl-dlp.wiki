@@ -59,7 +59,7 @@ make -j$(nproc)
 make install  # No sudo needed for user-local install
 ```
 
-Refer to [BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md) and [INSTALL.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/INSTALL.md) for detailed build/install instructions.
+Refer to [BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md) and [INSTALL.md](https://github.com/amd/aocl-dlp/blob/dev/INSTALL.md) for detailed build/install instructions.
 
 ---
 
@@ -812,12 +812,12 @@ perf stat -e cache-references,cache-misses ./my_app
 
 ## Additional Resources
 
-- **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/)** - Complete API documentation
+- **[API Reference](https://amd.github.io/aocl-dlp/api/)** - Complete API documentation
 - **[GEMM Guide](GEMM-Guide)** - GEMM operation details
 - **[Post-Ops Guide](Post-Ops-Guide)** - Post-operation fusion
 - **[Performance Guide](Performance-Guide)** - Performance optimization tips
-- **[Examples](https://github.com/AMD-AOCL/aocl-dlp/tree/amd-main/examples/classic)** - Code examples
-- **[BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md)** - Build instructions
+- **[Examples](https://github.com/amd/aocl-dlp/tree/dev/examples/classic)** - Code examples
+- **[BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md)** - Build instructions
 - **[API Lifecycle](API-Lifecycle)** - API usage workflow
 
 ---

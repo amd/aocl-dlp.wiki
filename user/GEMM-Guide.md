@@ -291,4 +291,4 @@ Common error codes (from `dlp_clsc_err_t`):
 - **[Quantization Guide](Quantization-Guide)** -- Symmetric quantization and mixed-precision workflows
 - **[Performance Guide](Performance-Guide)** -- Threading, NUMA, and memory optimization
 - **[Examples & Tutorials](Examples-and-Tutorials)** -- Working code examples
-- **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/gemm/)** -- Generated API documentation
+- **[API Reference](https://amd.github.io/aocl-dlp/api/gemm/)** -- Generated API documentation

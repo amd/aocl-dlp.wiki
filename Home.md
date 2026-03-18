@@ -38,12 +38,12 @@ AOCL-DLP (AMD Optimizing CPU Libraries - Deep Learning Primitives) is a high-per
 ## Reference
 
 - **[FAQ](FAQ)** -- Common questions about threading, linking, data types, and performance
-- **[API Reference (Sphinx)](https://amd-aocl.github.io/aocl-dlp/api/)** -- Full generated API documentation
+- **[API Reference (Sphinx)](https://amd.github.io/aocl-dlp/api/)** -- Full generated API documentation
 
 ## Project Links
 
-- [README](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/README.md) -- Feature summary and data type table
-- [BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md) -- Build configuration and CMake options
-- [INSTALL.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/INSTALL.md) -- Installation steps
-- [Contributing](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/CONTRIBUTING.md) -- How to contribute
-- [License](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/LICENSE) -- BSD 3-Clause
+- [README](https://github.com/amd/aocl-dlp/blob/dev/README.md) -- Feature summary and data type table
+- [BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md) -- Build configuration and CMake options
+- [INSTALL.md](https://github.com/amd/aocl-dlp/blob/dev/INSTALL.md) -- Installation steps
+- [Contributing](https://github.com/amd/aocl-dlp/blob/dev/CONTRIBUTING.md) -- How to contribute
+- [License](https://github.com/amd/aocl-dlp/blob/dev/LICENSE) -- BSD 3-Clause

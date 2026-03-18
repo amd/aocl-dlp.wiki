@@ -4,7 +4,7 @@ Get started with AOCL-DLP in 5 minutes!
 
 ## Installation
 
-For complete build and installation instructions, see **[BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md)** and **[INSTALL.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/INSTALL.md)**.
+For complete build and installation instructions, see **[BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md)** and **[INSTALL.md](https://github.com/amd/aocl-dlp/blob/dev/INSTALL.md)**.
 
 **Quick Install:**
 ```bash
@@ -17,7 +17,7 @@ make -j$(nproc)
 sudo make install
 ```
 
-For build options, threading models, and advanced configuration, refer to [BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md).
+For build options, threading models, and advanced configuration, refer to [BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md).
 
 ## Your First AOCL-DLP Program
 
@@ -142,11 +142,11 @@ Now that you have AOCL-DLP working, explore more features:
 
 2. **[GEMM Guide](GEMM-Guide)** - Learn about different GEMM variants
 3. **[Post-Ops Guide](Post-Ops-Guide)** - Fuse operations for better performance
-4. **[BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md)** - Detailed build configuration options
+4. **[BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md)** - Detailed build configuration options
 
 ### Code Examples
 
-Explore the [examples directory](https://github.com/AMD-AOCL/aocl-dlp/tree/amd-main/examples/classic) for more complete examples covering various data types, post-operations, and advanced features.
+Explore the [examples directory](https://github.com/amd/aocl-dlp/tree/dev/examples/classic) for more complete examples covering various data types, post-operations, and advanced features.
 
 ## Common First-Time Issues
 
@@ -192,14 +192,14 @@ aocl_gemm_f32f32f32of32('R', 'N', 'N', m, n, k,
 dlp_thread_set_num_threads(8);
 ```
 
-For complete API documentation, see **[API Reference](https://amd-aocl.github.io/aocl-dlp/api/)** and **[GEMM-Guide](GEMM-Guide)**.
+For complete API documentation, see **[API Reference](https://amd.github.io/aocl-dlp/api/)** and **[GEMM-Guide](GEMM-Guide)**.
 
 ## Need More Help?
 
 - **[Integration Guide](Integration-Guide)** - Comprehensive integration reference
 - **[FAQ](FAQ)** - Frequently asked questions
-- **[API Documentation](https://amd-aocl.github.io/aocl-dlp/api/)** - Complete API reference
-- **[BUILD.md](https://github.com/AMD-AOCL/aocl-dlp/blob/amd-main/BUILD.md)** - Build system documentation
+- **[API Documentation](https://amd.github.io/aocl-dlp/api/)** - Complete API reference
+- **[BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md)** - Build system documentation
 
 ---
 
