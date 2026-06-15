@@ -16,8 +16,8 @@ x = q / scale
 **Asymmetric quantization** uses a zero-point offset:
 
 ```
-q = round(x * scale) + zero_point
-x = (q - zero_point) / scale
+q = round(x * scale) - zero_point
+x = (q + zero_point) / scale
 ```
 
 ## Integer GEMM Variants
@@ -61,7 +61,8 @@ float scale_vals[N] = { /* calibrated scales */ };
 dlp_sf_t sf = {
     .scale_factor      = scale_vals,
     .scale_factor_len  = n,
-    .scale_factor_type = DLP_F32
+    .scale_factor_type = DLP_F32,
+    .scale_factor_dim  = DLP_PARAM_DIM_PER_CHANNEL  // required for SCALE
 };
 dlp_scale_t scale_op = { .sf = &sf, .zp = NULL };
 
@@ -88,6 +89,51 @@ aocl_gemm_u8s8s32of32(
     0, output_f32, ldc, &meta);
 // output_f32 = bias + scale * (activations * weights)
 ```
+
+### Per-Token (PerM) Dequantization
+
+In W8A8 inference the serving stack pre-quantizes activations one row at a time: each output row (token) is quantized to int8 using its own scale, derived from that row's dynamic range. The library then runs the integer GEMM on `s8 x s8` accumulating in `s32`, and the per-row dequantization is delivered as a SCALE post-op with one scale per output row (length `m`) and `scale_factor_dim = DLP_PARAM_DIM_PER_TOKEN`.
+
+This is the per-row counterpart of per-channel (length `n`) dequantization shown above -- the scale varies along `m` (rows) instead of `n` (columns):
+
+| Granularity | `scale_factor_dim` | `scale_factor_len` |
+|-------------|--------------------|--------------------|
+| Per-tensor | `DLP_PARAM_DIM_PER_TENSOR` | `1` |
+| Per-channel | `DLP_PARAM_DIM_PER_CHANNEL` | `n` (one per column) |
+| Per-token (PerM) | `DLP_PARAM_DIM_PER_TOKEN` | `m` (one per row) |
+
+```c
+// Per-row dequantization scales recorded when activations were quantized
+float a_dequant_sf[M] = { /* ... one value per output row */ };
+
+dlp_sf_t sf = {
+    .scale_factor      = a_dequant_sf,
+    .scale_factor_len  = m,                       // one scale per row
+    .scale_factor_type = DLP_F32,
+    .scale_factor_dim  = DLP_PARAM_DIM_PER_TOKEN  // per-token / PerM granularity
+};
+dlp_scale_t scale_op = { .sf = &sf, .zp = NULL };
+
+DLP_POST_OP_TYPE seq[] = { SCALE };
+
+dlp_metadata_t meta = {0};
+meta.seq_length = 1;
+meta.seq_vector = seq;
+meta.scale      = &scale_op;
+
+// s8 x s8 -> s32 accumulate, then per-token SCALE to f32
+float output_f32[M * N];
+aocl_gemm_s8s8s32of32(
+    'R', 'N', 'N', m, n, k,
+    1, activations_s8, lda, 'N',
+    weights_s8, ldb, 'N',
+    0, output_f32, ldc, &meta);
+// output_f32[i][j] = a_dequant_sf[i] * (activations_s8 * weights_s8)[i][j]
+```
+
+Per-token SCALE also covers the decoder hot path, where the GEMM degenerates to a GEMV with `n = 1` (one output column, `m` rows): each of the `m` rows still receives its own dequantization scale rather than a single broadcast value.
+
+See `simple_gemm_per_token_quant.c` for a complete, self-contained example covering both the general `m x n` case and the `n = 1` decoder case.
 
 ## Symmetric Quantization GEMM
 
@@ -158,6 +204,7 @@ These can be attached to `dlp_metadata_t` as:
 - **Calibrate scales carefully** -- Scale factors significantly impact accuracy. Use representative calibration data.
 - **Validate against float baselines** -- Compare quantized output against f32 GEMM to verify acceptable accuracy loss.
 - **Use per-channel quantization** for better accuracy at minimal performance cost compared to per-tensor.
+- **Use per-token (PerM) scales for activations** in W8A8 inference -- set `scale_factor_dim = DLP_PARAM_DIM_PER_TOKEN` with `scale_factor_len = m` on the SCALE post-op (one scale per row/token).
 - **Reorder quantized weights** -- Pre-reorder weights for repeated inference calls using `aocl_reorder_*` functions.
 - **Choose output type wisely** -- Writing quantized output (`os8`, `ou8`) avoids a separate requantization pass.
 

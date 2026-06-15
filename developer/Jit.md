@@ -15,7 +15,7 @@ AOCL-DLP uses Just In Time (JIT) compilation to generate optimized code for spec
 - **Reduced Latency**: For workloads with varying parameters, JIT can reduce latency by avoiding the need to recompile code for each unique configuration.
 
 ## Xbyak JIT Assembler
-AOCL-DLP leverages the [Xbyak](https://github.com/herumi/xbyak) JIT assembler to generate optimized assembly code on the fly. Xbyak provides a high-level C++ interface for writing JIT-compiled code, allowing developers to focus on the algorithm rather than the intricacies of assembly language.
+AOCL-DLP leverages the [Xbyak](https://github.com/herumi/xbyak) JIT assembler (currently v7.36.1) to generate optimized assembly code on the fly. Xbyak provides a high-level C++ interface for writing JIT-compiled code, allowing developers to focus on the algorithm rather than the intricacies of assembly language.
 
 ## How JIT Works in AOCL-DLP
 1. **Parameter Specification**: When a GEMM operation is requested, the user specifies the matrix dimensions, data types, and any additional parameters (e.g., post-operations).
@@ -23,6 +23,14 @@ AOCL-DLP leverages the [Xbyak](https://github.com/herumi/xbyak) JIT assembler to
 3. **Compilation**: The generated assembly code is compiled into machine code at runtime.
 4. **Execution**: The compiled code is executed to perform the GEMM operation, providing high performance for the specific use case.
 5. **Caching**: To avoid the overhead of regenerating code for the same parameters, AOCL-DLP caches the generated code for reuse in future operations with identical parameters.
+
+## JIT pack-B kernels
+
+In addition to the GEMM micro-kernels, F32 GEMM also uses JIT-generated pack-B (B-matrix packing) kernels, available for both AVX-512 and AVX2 paths. These complement the existing micro-kernel JIT so that the data-reordering step is also tailored to the runtime parameters and target ISA.
+
+## Frame pointer support
+
+JIT-generated kernels maintain a frame pointer (RBP). This produces unwindable stacks for the runtime-generated code, so profilers such as `perf` can attribute samples and reconstruct correct call stacks through JIT kernels — useful when debugging or profiling the generated code described below.
 
 ## How to dump JIT generated code
 

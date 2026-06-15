@@ -10,7 +10,7 @@ AOCL-DLP follows a specific precedence order when determining the number of thre
 2. **DLP_NUM_THREADS** - Library-specific environment variable
 3. **OpenMP API** - `omp_set_num_threads()` 
 4. **OMP_NUM_THREADS** - OpenMP environment variable
-5. **System default** - Number of available CPU cores
+5. **System default** - In OpenMP builds, the number of available CPU cores; in serial (non-OpenMP) builds the default thread count is `1`
 
 ## AOCL-DLP Specific Environment Variables
 
@@ -26,11 +26,11 @@ AOCL-DLP follows a specific precedence order when determining the number of thre
 
 | Variable | Type | Description | Supported Values |
 |---|---|---|---|
-| `AOCL_ENABLE_INSTRUCTIONS` | String | Forces the library to use specific instruction sets, overriding auto-detection depending on whether the datatype support. Case-insensitive. | `zen5`, `zen4`, `zen3`, `zen2`, `zen`, `avx512`,`avx512_ymm`, `avx2`, `avx`, `sse4_2`, `sse4_1`, `sse4a`, `sse4`, `ssse3`, `sse3`, `sse2` |
+| `AOCL_DLP_ENABLE_INSTRUCTIONS` | String | Forces the library to use specific instruction sets, overriding auto-detection depending on whether the datatype support. Case-insensitive. | `zen6`, `zen5`, `zen4`, `zen3`, `zen2`, `zen`, `avx512`,`avx512_ymm`, `avx2`, `avx`, `sse4_2`, `sse4_1`, `sse4a`, `sse4`, `ssse3`, `sse3`, `sse2` |
 
 #### Miscellaneous Notes
 
-**Datatype-Specific Behavior with `AOCL_ENABLE_INSTRUCTIONS = avx512_ymm`:**
+**Datatype-Specific Behavior with `AOCL_DLP_ENABLE_INSTRUCTIONS = avx512_ymm`:**
 
 - **`avx512_ymm`**: This option is **only applicable for float32 (f32) datatypes**. It forces the use of 256-bit YMM registers on AVX512-capable architectures, which can be beneficial in certain scenarios where 256-bit operations provide better performance than 512-bit operations.
 
@@ -42,7 +42,7 @@ AOCL-DLP follows a specific precedence order when determining the number of thre
 
 | Variable | Type | Description | Example Values |
 |---|---|---|---|
-| `AOCL_ENABLE_LPGEMM_LOGGER` | Boolean | Enables detailed logging for low-precision GEMM operations. Logs are written to files with pattern `aocl_lpgemm_P<pid>_T<tid>.log`. | `1`, `true`, `yes`, `on` (enable)<br>`0`, `false`, `no`, `off` (disable) |
+| `AOCL_DLP_ENABLE_LOGGER` | Boolean | Enables detailed logging for low-precision GEMM operations. Logs are written to files with pattern `aocl_gemm_log_P<pid>_T<tid>.txt`. | `1`, `true`, `yes`, `on` (enable)<br>`0`, `false`, `no`, `off` (disable) |
 
 ## OpenMP Environment Variables
 
@@ -90,10 +90,10 @@ export DLP_IC_NT=4
 
 ```bash
 # Force AVX512 instructions on Zen4 processors
-export AOCL_ENABLE_INSTRUCTIONS=avx512
+export AOCL_DLP_ENABLE_INSTRUCTIONS=avx512
 
 # Use Zen3-optimized kernels
-export AOCL_ENABLE_INSTRUCTIONS=zen3
+export AOCL_DLP_ENABLE_INSTRUCTIONS=zen3
 ```
 
 ### OpenMP Optimization for NUMA Systems
@@ -114,7 +114,7 @@ export GOMP_CPU_AFFINITY="0-15"
 
 ```bash
 # Enable detailed logging
-export AOCL_ENABLE_LPGEMM_LOGGER=1
+export AOCL_DLP_ENABLE_LOGGER=1
 
 # Keep threads active (good for benchmarking)
 export OMP_WAIT_POLICY=active
@@ -197,7 +197,7 @@ numactl --cpunodebind=0 --membind=0 ./your_application
 ## Environment Variable Interactions
 
 - When both `DLP_IC_NT` and `DLP_JC_NT` are set, `DLP_NUM_THREADS` is ignored
-- `AOCL_ENABLE_INSTRUCTIONS` overrides automatic CPU feature detection
+- `AOCL_DLP_ENABLE_INSTRUCTIONS` overrides automatic CPU feature detection
 - GOMP-specific variables only apply when using GNU OpenMP runtime
 - Setting `DLP_NUM_THREADS` disables OpenMP environment variable effects on thread count
 
@@ -236,13 +236,13 @@ numactl --cpunodebind=0 --membind=0 ./your_application
 
 **Problem**: Library not using optimal instruction set  
 **Solution**:
-- Explicitly set `AOCL_ENABLE_INSTRUCTIONS` to desired architecture
+- Explicitly set `AOCL_DLP_ENABLE_INSTRUCTIONS` to desired architecture
 - Verify CPU capabilities with `/proc/cpuinfo` on Linux
 - Check for virtualization overhead affecting instruction set detection
 
 ### Debugging Tips
 
-1. **Enable logging**: Set `AOCL_ENABLE_LPGEMM_LOGGER=1` to see detailed operation logs
+1. **Enable logging**: Set `AOCL_DLP_ENABLE_LOGGER=1` to see detailed operation logs
 2. **Check environment**: Use `env | grep -E "(DLP_|OMP_|GOMP_)"` to verify settings
 3. **Monitor resources**: Use `htop` or `top` to verify thread count and CPU usage
 4. **Profile performance**: Use tools like `perf` or Intel VTune for detailed analysis

@@ -40,7 +40,8 @@ aocl_gemm_<A_type><B_type><accumulator_type>o<output_type>
 | Input A | Input B | Accumulator | Supported Outputs | Min ISA |
 |---------|---------|-------------|-------------------|---------|
 | f32 | f32 | f32 | f32 | AVX2 |
-| f16 | f16 | f16 | f16 | AVX512_FP16 |
+| f16 | f16 | f16 | f16, f32 | AVX512_FP16 |
+| f32 | f16 | f32 | f32 | AVX512 |
 
 ### BFloat16 Precision
 
@@ -61,8 +62,8 @@ aocl_gemm_<A_type><B_type><accumulator_type>o<output_type>
 
 | Input A | Input B | Accumulator | Supported Outputs | Min ISA |
 |---------|---------|-------------|-------------------|---------|
-| u8 | s8 | s32 | s32, s8, u8, f32, bf16 | AVX512_VNNI |
-| s8 | s8 | s32 | s32, s8, u8, f32, bf16 | AVX512_VNNI |
+| u8 | s8 | s32 | s32, s8, u8, f32, bf16, f16 | AVX512_VNNI |
+| s8 | s8 | s32 | s32, s8, u8, f32, bf16, f16 | AVX512_VNNI |
 
 ### Symmetric Quantization
 
@@ -190,12 +191,15 @@ aocl_unreorder_f32f32f32of32_reference(
 | bf16s4f32of32 | Yes | Yes | -- |
 | u8s4s32os32 | Yes | Yes | -- |
 | f16f16f16of16 | Yes | Yes | Yes |
+| f32f16f32of32 | Yes | Yes | -- |
 | s8s8s32os32 (sym_quant) | Yes | Yes | -- |
 | f32 to bf16 (mixed) | -- | Yes (`aocl_reorder_f32obf16`) | -- |
 
 ## Batch GEMM
 
 Batch GEMM processes multiple independent GEMM operations in a single call, enabling better hardware utilization for workloads with many small matrices.
+
+> **See the dedicated [Batch GEMM Guide](Batch-GEMM-Guide)** for the grouping model (`group_count` / `group_size[]`), the full availability matrix, reordered B in batch mode, and post-ops indexing. The snippet and table below are a quick teaser.
 
 ```c
 // Arrays of matrix pointers (one per operation in the batch)
@@ -227,6 +231,8 @@ aocl_batch_gemm_f32f32f32of32(
 
 ### Batch GEMM Availability
 
+The families below all have batch variants; the full per-output matrix (including f16, f32xf16, bf16xu4, bf16xs8, f32xs8, and sym-quant) lives in the **[Batch GEMM Guide](Batch-GEMM-Guide#function-naming--availability)**.
+
 | Data Type Family | Batch GEMM |
 |-----------------|------------|
 | f32 x f32 | Yes |
@@ -253,7 +259,7 @@ aocl_batch_gemm_f32f32f32of32(
 |----------|--------------|
 | AMD Zen1-3 (AVX2 only) | f32, bf16 (auto-fallback to f32) |
 | AMD Zen4 (AVX512, VNNI, BF16) | All variants including native bf16 and integer |
-| AMD Zen5+ (AVX512_FP16) | All variants including native f16 |
+| AMD Zen5 / Zen6 (AVX512_FP16) | All variants including native f16 |
 
 ## Post-Operations
 

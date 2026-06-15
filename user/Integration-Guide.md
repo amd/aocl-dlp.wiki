@@ -459,8 +459,8 @@ gcc -o my_app main.c \
 
 **Verification:**
 ```bash
-# Run with verbose logging to see which kernels are registered
-AOCL_DLP_VERBOSE=3 ./my_app
+# Enable the DLP logger to see which kernels are registered
+AOCL_DLP_ENABLE_LOGGER=1 ./my_app
 
 # Check symbol table for static registrations
 nm my_app | grep -i "register"
@@ -601,7 +601,7 @@ gcc -o my_app main.c -laocl-dlp -fopenmp
 
 2. **Check if JIT is being used:**
    ```bash
-   AOCL_DLP_VERBOSE=3 ./my_app
+   AOCL_DLP_ENABLE_LOGGER=1 ./my_app
    # Look for "JIT generator registered" messages
    ```
 
@@ -646,7 +646,9 @@ gcc -o my_app main.c -laocl-dlp -fopenmp
 #include <stdio.h>
 
 int main() {
-    printf("AOCL-DLP Version: %s\n", aocl_dlp_get_version());
+    int major, minor, patch;
+    dlp_version_query(&major, &minor, &patch);
+    printf("AOCL-DLP Version: %d.%d.%d\n", major, minor, patch);
     return 0;
 }
 ```
@@ -659,8 +661,8 @@ message(STATUS "Found AOCL-DLP version: ${AoclDlp_VERSION}")
 
 **Command Line:**
 ```bash
-# After installation
-cat /usr/local/include/aocl_dlp_version.h | grep VERSION
+# After installation, confirm the version query API is available
+grep dlp_version_query /usr/local/include/classic/aocl_lib_interface_apis.h
 ```
 
 ---
@@ -745,17 +747,17 @@ int main() {
 
 For repeated GEMM with the same weights:
 ```c
-// Get buffer size needed
-size_t reorder_size = aocl_get_reorder_buf_size_f32f32f32of32('R', 'N', k, n, n);
+// Get buffer size needed ('B' = matrix B)
+msz_t reorder_size = aocl_get_reorder_buf_size_f32f32f32of32('R', 'N', 'B', k, n, NULL);
 
 // Allocate and reorder
 float *b_reordered = (float*)malloc(reorder_size);
-aocl_reorder_f32f32f32of32('R', 'N', k, n, b, n, b_reordered);
+aocl_reorder_f32f32f32of32('R', 'N', 'B', b, b_reordered, k, n, n, NULL);
 
-// Use reordered matrix (pass 'R' as trans_b)
+// Use reordered matrix (pass 'R' as mem_format_b)
 aocl_gemm_f32f32f32of32('R', 'N', 'N', m, n, k,
     1.0f, a, k, 'N',
-    b_reordered, 0, 'R',  // 'R' indicates reordered
+    b_reordered, n, 'R',  // 'R' indicates reordered
     0.0f, c, n, NULL
 );
 ```
@@ -785,10 +787,19 @@ void check_features() {
 Leverage fused operations for better performance:
 ```c
 // Setup bias post-op
+dlp_post_op_bias bias_op = {
+    .bias      = bias_vector,
+    .stor_type = DLP_F32,     // data type of bias values
+    .sf        = NULL,        // scale factor (NULL if not needed)
+    .zp        = NULL         // zero point (NULL if not needed)
+};
+
+DLP_POST_OP_TYPE seq[] = { BIAS };
+
 dlp_metadata_t meta = {0};
-meta.post_ops_len = 1;
-meta.post_ops[0].op_type = AOCL_POST_OP_BIAS;
-meta.post_ops[0].bias.bias = bias_vector;
+meta.seq_length = 1;
+meta.seq_vector = seq;
+meta.bias       = &bias_op;
 
 // GEMM with fused bias
 aocl_gemm_f32f32f32of32('R', 'N', 'N', m, n, k,

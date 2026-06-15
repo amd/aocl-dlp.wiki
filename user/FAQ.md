@@ -13,7 +13,9 @@ It depends on your precision needs and hardware:
 | Good accuracy (Zen1-3, no AVX512_BF16) | `aocl_gemm_bf16bf16f32of32` (auto-falls back to f32) |
 | Quantized inference | `aocl_gemm_u8s8s32os32` or `aocl_gemm_s8s8s32os32` |
 | Weight-only quantization | `aocl_gemm_bf16s4f32of32` |
-| Half-precision pipeline (Zen5+) | `aocl_gemm_f16f16f16of16` |
+| Half-precision pipeline (Zen5+) | `aocl_gemm_f16f16f16of16` (or `aocl_gemm_f16f16f16of32` for F32 output) |
+| FP16 weights, F32 activations (Zen4+) | `aocl_gemm_f32f16f32of32` |
+| Quantized inference, FP16 output | `aocl_gemm_u8s8s32of16` or `aocl_gemm_s8s8s32of16` |
 
 See the [GEMM Guide](GEMM-Guide) for the full data type matrix.
 
@@ -93,6 +95,10 @@ Potentially. If both your application and DLP use OpenMP, thread over-subscripti
 - Set `DLP_NUM_THREADS` to control DLP independently
 - Avoid calling DLP from within an OpenMP parallel region
 - Use `dlp_thread_set_num_threads()` to limit DLP threads when needed
+
+### How many threads are used by default?
+
+It depends on the build's threading model. OpenMP builds default to the OpenMP thread count (typically the number of available cores). Serial (non-OpenMP) builds run single-threaded -- the default thread count is `1`.
 
 See [Environment Variables](Environment) for full threading configuration.
 

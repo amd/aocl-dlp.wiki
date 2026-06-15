@@ -6,7 +6,7 @@ Index:
 - [Chapter 3: Introduction to YAML Configuration](#chapter-3-introduction-to-yaml-configuration)
   - [Chapter 3.1: Introduction to GEMM YAML](#chapter-31-introduction-to-gemm-yaml)
   - [Chapter 3.2: Introduction to Post-Operations YAML](#chapter-32-introduction-to-post-operations-yaml)
-- [Chapter 4: Deprecated Features](#chapter-4-deprecated-features)
+- [Chapter 4: Validating YAML Configurations](#chapter-4-validating-yaml-configurations)
 - [Appendix: Internal Test Infrastructure](#appendix-internal-test-infrastructure)
 
 
@@ -43,7 +43,7 @@ To run the tests, execute the following command from the build directory:
 ctest --output-on-failure
 ```
 
-This will run all the tests and display output for any failures.
+This will run all the tests and display output for any failures. For performance benchmarking, see [DLP-Benching.md](DLP-Benching).
 
 ## Command Line Options
 
@@ -160,9 +160,8 @@ gemm_tests:
     mtagA: ["none","pack"]
     mtagB: ["reorder","pack","none"]   # Matrix B reordering can improve performance
     tolerances:
-      float: 1.0e-5
-      bfloat16: 1.0e-2
-      int8: 0
+      relative: 100.0   # rel_tol = epsilon(dtype) * k * relative
+      absolute: 50.0    # abs_tol = epsilon(dtype) * k * absolute
   # 1
   - name: "f32_small_with_postops"
     a_type: ["f32"]
@@ -195,9 +194,8 @@ gemm_tests:
     mtagA: ["none","pack"]
     mtagB: ["reorder","pack","none"]   # Matrix B reordering can improve performance
     tolerances:
-      float: 1.0e-5
-      bfloat16: 1.0e-2
-      int8: 0
+      relative: 100.0   # rel_tol = epsilon(dtype) * k * relative
+      absolute: 50.0    # abs_tol = epsilon(dtype) * k * absolute
     post_operations:
       cartesian: true
       operations:
@@ -221,14 +219,14 @@ GEMM (General Matrix Multiply) tests can be configured using YAML files. The abo
     and C.
 - `mtagA`, `mtagB`: Matrix tags for optimization (e.g.,
     packing, reordering).
-- `tolerances`: Acceptable error tolerances for different data types.
+- `tolerances`: Accuracy tolerance multipliers, `relative` and `absolute`. The effective tolerance is scaled by the data-type epsilon and `k`: `rel_tol = epsilon(dtype) * k * relative` and `abs_tol = epsilon(dtype) * k * absolute`. Either key may be omitted to use the default.
 - `post_operations`: Specifies any post-operations to be applied after the GEMM operation, such as element-wise operations.
 Post-Operations are explained in detail in the next section [Chapter 3.2: Introduction to Post-Operations YAML](#chapter-32-introduction-to-post-operations-yaml).
 
 Table with valid values for some of the YAML parameters:
 | Parameter        | Valid Values                                      | Note                         |
 |------------------|---------------------------------------------------|------------------------------|
-| `a_type`, `b_type`, `c_type`, `acc_type` | "f32", "bf16", "s8", "u8"               | Data types for matrices      |
+| `a_type`, `b_type`, `c_type`, `acc_type` | "f32", "bf16", "fp16", "s8", "u8"       | Data types for matrices      |
 | `storage_format` | "row-major", "column-major"                      | Specifies the storage format |
 | `transA`, `transB` | true, false                                      | Transpose flags               |
 | `mtagA`, `mtagB` | "none", "pack", "reorder"                      | Matrix tags for optimization, reorder is not supported for `mtagA`  |
@@ -236,7 +234,7 @@ Table with valid values for some of the YAML parameters:
 | `m`, `n`, `k` | Integer values with `lb`, `ub`, and `step`  or by directly specifying the value   | Matrix dimensions            
 | `alpha`, `beta` | Double value, internally cast to `acc_type`                             | Scalars for GEMM operation    |
 
-**Note**: Tolerances in the YAML are not currently supported; they're currently hardcoded in the test implementation. In the future, they will be read from the YAML file.
+**Note**: Tolerances are read from the YAML as `relative` and `absolute` multipliers (see the parameter description above). The accuracy validator can also check and auto-correct these values -- see [Chapter 4: Validating YAML Configurations](#chapter-4-validating-yaml-configurations).
 
 Specifying single value to `m`, `n`, `k`:
 ```yaml
@@ -375,9 +373,16 @@ Clips values to specified range: `min(max(x, alpha), beta)`
     beta_type: "f32"              # Data type for upper bound (default: f32)
 ```
 
+**9. Elementwise-MISH**
+Applies Mish activation: `x * tanh(softplus(x))`
+```yaml
+- type: "Elementwise-MISH"
+  # No parameters required
+```
+
 #### Bias Operations
 
-**9. Bias**
+**10. Bias**
 Adds bias to the result matrix
 ```yaml
 - type: "Bias"
@@ -391,7 +396,7 @@ Adds bias to the result matrix
 
 #### Scaling Operations
 
-**10. Scale**
+**11. Scale**
 Applies scaling with optional zero-point
 ```yaml
 - type: "Scale"
@@ -409,7 +414,7 @@ Applies scaling with optional zero-point
 
 #### Matrix Operations
 
-**11. Matrix-Add**
+**12. Matrix-Add**
 Adds a matrix to the result: `C = C + scale_factor * matrix`
 ```yaml
 - type: "Matrix-Add"
@@ -419,7 +424,7 @@ Adds a matrix to the result: `C = C + scale_factor * matrix`
 ```
 - Creates matrix with dimensions M×N (same as GEMM result) filled with 0.5
 
-**12. Matrix-Mul**
+**13. Matrix-Mul**
 Multiplies result by a matrix: `C = C * scale_factor * matrix`
 ```yaml
 - type: "Matrix-Mul"
@@ -521,33 +526,38 @@ post_operations:
 - **Model Fusion**: Matrix operations for residual connections
 - **Optimization**: Testing different activation functions and parameters
 
-# Chapter 4: Deprecated Features
+# Chapter 4: Validating YAML Configurations
 
-**⚠️ DEPRECATION NOTICE**: The features described in this chapter are deprecated and will be removed in future versions of AOCL-DLP once the Google Test framework becomes fully mature and feature-complete.
+AOCL-DLP ships two helper scripts under `scripts/tools/validators/` that validate (and, for tolerances, repair) the YAML configs used by the tests and benchmarks. Both require PyYAML (`pip install pyyaml`).
 
-## Accuracy Mode Testing (Classic Benchmark)
+## Config Validator
 
-**Status**: DEPRECATED - This feature will be removed once Google Test infrastructure is fully developed.
-
-In addition to standard unit tests, AOCL-DLP provides a legacy accuracy mode for testing that combines benchmarking with correctness validation using the classic benchmark infrastructure. This mode was useful for validating performance optimizations while ensuring computational accuracy.
-
-### Running Accuracy Mode
-
-To run tests in accuracy mode using the classic benchmark tool:
+`scripts/tools/validators/validate_yaml_configs.py` checks test configs against the field names, enum values (data types, `mtagA`/`mtagB`, `storage_format`, `product_type`), and post-/pre-operation types accepted by the C++ YAML parser, reporting unknown fields or values with "did you mean" hints. It accepts one or more YAML files or directories (directories are scanned recursively for `*.yaml`/`*.yml`) and exits non-zero if any file fails.
 
 ```bash
-./build/bench/classic/bench_lpgemm -m a -i bench/classic/bench_input.txt
+# Validate a single file or a whole directory of configs
+python ./scripts/tools/validators/validate_yaml_configs.py tests/classic/configs/
+
+# Treat warnings (e.g. unknown top-level nodes) as errors
+python ./scripts/tools/validators/validate_yaml_configs.py --strict tests/classic/configs/gemm_test_config.yaml
 ```
 
-**Parameters:**
-- `-m a`: Enables accuracy mode (benchmarking + correctness validation)
-- `-i`: Specifies the input configuration file
+## Post-Op Tolerance Validator
 
-This mode executes the same operations as the benchmark but includes validation against reference implementations to ensure accuracy.
+`scripts/tools/validators/validate_postop_tolerances.py` uses an error-propagation model to compute the correct `relative`/`absolute` tolerances for a GEMM post-operation chain and compares them against the values in a YAML config. With `--update`, it auto-corrects the tolerances by rewriting them in the YAML file in place.
 
-**Note**: This functionality is being migrated to the modern Google Test framework. Users should prefer the standard ctest-based testing workflow described in Chapter 2 for new development.
+```bash
+# Validate tolerances in a config
+python ./scripts/tools/validators/validate_postop_tolerances.py tests/classic/configs/gemm_test_config_postops_basic.yaml
 
-**For comprehensive benchmarking information including performance mode and detailed configuration options, see [DLP-Benching.md](DLP-Benching).**
+# Auto-correct (rewrite) tolerances in place
+python ./scripts/tools/validators/validate_postop_tolerances.py --update tests/classic/configs/gemm_test_config_postops_basic.yaml
+
+# Compute tolerances for a specific post-op chain
+python ./scripts/tools/validators/validate_postop_tolerances.py --calculate GELU_ERF,SCALE --dtype bf16 --k 32
+```
+
+See `scripts/tools/README_tolerance_validator.md` for the full option list and details of the error-propagation model.
 
 # Appendix: Internal Test Infrastructure
 

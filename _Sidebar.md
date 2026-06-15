@@ -10,6 +10,7 @@
 **User Guides**
 - [Library Overview](Library-Overview)
 - [GEMM Guide](GEMM-Guide)
+- [Batch GEMM Guide](Batch-GEMM-Guide)
 - [Post-Operations](Post-Ops-Guide)
 - [Eltwise Operations](Eltwise-Guide)
 - [Quantization](Quantization-Guide)

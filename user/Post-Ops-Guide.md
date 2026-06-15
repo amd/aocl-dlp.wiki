@@ -109,6 +109,7 @@ meta.num_eltwise = 1;
 | `SWISH` | `x * sigmoid(alpha * x)` | `alpha`: scaling |
 | `TANH` | `tanh(x)` | None |
 | `SIGMOID` | `1 / (1 + exp(-x))` | None |
+| `MISH` | `x * tanh(softplus(x))` | None |
 
 **PRELU example with alpha parameter:**
 
@@ -145,14 +146,23 @@ dlp_post_op_eltwise clip_op = {
 
 ### SCALE -- Scaling and Zero-Point
 
-Applies per-channel or per-tensor scaling to the output, with optional zero-point offset.
+Applies scaling to the output, with an optional zero-point offset. The granularity of the scale factor is selected with the `scale_factor_dim` field of `dlp_sf_t` and **must be set explicitly for the SCALE post-op** -- the call is rejected if it is left unset. The dimension and `scale_factor_len` must agree:
+
+| `DLP_PARAM_DIM_TYPE` | Value | Granularity | `scale_factor_len` |
+|----------------------|-------|-------------|--------------------|
+| `DLP_PARAM_DIM_PER_TENSOR` | `1` | One value for the whole output | `1` |
+| `DLP_PARAM_DIM_PER_CHANNEL` | `2` | One value per output column | `n` |
+| `DLP_PARAM_DIM_PER_TOKEN` | `3` | One value per output row (per-token / PerM) | `m` |
+
+> `scale_factor_dim` is honored by the **SCALE post-op only**. For BIAS, ELTWISE, MATRIX_ADD, and MATRIX_MUL the field is ignored and the granularity is inferred from `scale_factor_len` (`1` -> per-tensor, `n` -> per-channel); `DLP_PARAM_DIM_PER_TOKEN` is supported only by SCALE.
 
 ```c
 float scale_vals[] = { 0.5f, 0.5f, /* ... one per column */ };
 dlp_sf_t sf = {
-    .scale_factor     = scale_vals,
-    .scale_factor_len = n,           // per-channel (or 1 for per-tensor)
-    .scale_factor_type = DLP_F32
+    .scale_factor      = scale_vals,
+    .scale_factor_len  = n,                         // n values, one per column
+    .scale_factor_type = DLP_F32,
+    .scale_factor_dim  = DLP_PARAM_DIM_PER_CHANNEL  // per-channel granularity
 };
 
 dlp_scale_t scale_op = {
@@ -166,6 +176,20 @@ dlp_metadata_t meta = {0};
 meta.seq_length = 1;
 meta.seq_vector = seq;
 meta.scale      = &scale_op;
+```
+
+**Per-token (PerM) scaling.** Set `scale_factor_dim = DLP_PARAM_DIM_PER_TOKEN` and `scale_factor_len = m` to apply one scale per output row. This is the per-row dequantization used by W8A8 integer GEMM; see the [Quantization Guide](Quantization-Guide).
+
+```c
+float perm_scales[] = { /* ... one value per output row, length m */ };
+dlp_sf_t sf = {
+    .scale_factor      = perm_scales,
+    .scale_factor_len  = m,                       // m values, one per row
+    .scale_factor_type = DLP_F32,
+    .scale_factor_dim  = DLP_PARAM_DIM_PER_TOKEN  // per-token / PerM granularity
+};
+
+dlp_scale_t scale_op = { .sf = &sf, .zp = NULL };
 ```
 
 ### MATRIX_ADD -- Element-wise Addition
@@ -265,7 +289,7 @@ meta.num_eltwise = 1;
 - **Align buffers** -- Align bias, scale, and residual matrix buffers to 64-byte boundaries for best performance.
 - **Match data types** -- Ensure `stor_type` of post-op parameters matches the accumulator type of your GEMM variant. For float GEMM, use `DLP_F32`. For integer GEMM, scale/bias still use `DLP_F32` since post-ops operate on the accumulator.
 - **Zero-initialize metadata** -- Always start with `dlp_metadata_t meta = {0}` to avoid uninitialized fields.
-- **Maximum post-ops** -- Up to `AOCL_MAX_POST_OPS` (8) post-operations can be chained.
+- **Maximum post-ops** -- Up to `AOCL_DLP_MAX_POST_OPS` (8) post-operations can be chained.
 
 ## See Also
 

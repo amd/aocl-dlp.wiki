@@ -1,6 +1,6 @@
 # Benchmarking AOCL-DLP
 
-This document provides comprehensive instructions for building and benchmarking the AOCL-DLP library. It explains how to configure, compile, and run benchmarks to evaluate library performance using both modern and legacy approaches.
+This document provides comprehensive instructions for building and benchmarking the AOCL-DLP library. It explains how to configure, compile, and run benchmarks to evaluate library performance using the Google Benchmark framework.
 
 Index:
 - [Chapter 1: Building Benchmarks](#chapter-1-building-benchmarks)
@@ -8,7 +8,6 @@ Index:
 - [Chapter 3: YAML Configuration for Benchmarks](#chapter-3-yaml-configuration-for-benchmarks)
   - [Chapter 3.1: Benchmark YAML Structure](#chapter-31-benchmark-yaml-structure)
   - [Chapter 3.2: Available Benchmark Configurations](#chapter-32-available-benchmark-configurations)
-- [Chapter 4: Deprecated Features](#chapter-4-deprecated-features)
 - [Appendix: Advanced Benchmarking Topics](#appendix-advanced-benchmarking-topics)
 
 # Chapter 1: Building Benchmarks
@@ -41,7 +40,7 @@ To build the benchmarks:
     make -j$(nproc)
     ```
 
-This will build both the modern Google Benchmark framework (`bench_gemm`) and the legacy classic benchmark tools (`bench_lpgemm`).
+This will build the Google Benchmark drivers (`bench_gemm`, and `bench_batch_gemm` for batched GEMM).
 
 # Chapter 2: Google Benchmark Framework
 
@@ -52,7 +51,7 @@ AOCL-DLP uses the Google Benchmark library as the primary performance testing fr
 The modern approach uses YAML configuration files with the Google Benchmark framework:
 
 ```bash
-# Run with default configuration (uses gemm_bench_basic_config.yaml)
+# Run with default configuration (uses gemm_bench_f32_basic_config.yaml)
 ./bench/bench_gemm
 
 # Run with specific configuration file
@@ -67,6 +66,7 @@ The modern approach uses YAML configuration files with the Google Benchmark fram
 | Option | Description | Example |
 |--------|-------------|---------|
 | `-f, --file <path>` | Specify YAML configuration file | `-f bench/configs/gemm_bench_f32_basic_config.yaml` |
+| `-n <count>` | Run a fixed number of benchmark iterations (overrides Google Benchmark's default `MinTime(3.0)` time-based loop). Must be a positive integer; invalid values fall back to the default. | `-n 1000` |
 | `-h, --help` | Show help message | `--help` |
 | `--verbose` | Enable verbose output | `--verbose` |
 
@@ -199,8 +199,13 @@ The `bench/configs/` directory contains predefined benchmark configurations opti
 | `gemm_bench_f32_basic_config.yaml` | F32 precision benchmarking | General performance evaluation | Small to large (1-16000) |
 | `gemm_bench_bf16_basic_config.yaml` | BF16 precision benchmarking | Mixed-precision performance | Medium (160-512) |
 | `gemm_bench_int8_basic_config.yaml` | Quantized operations | Low-precision performance | Medium (160-512) |
+| `gemm_bench_bf16s8_postops_config.yaml` | bf16×s8 GEMM with fused post-ops | A-quantization + activation (GELU/RELU) and chained post-op performance | LLM FFN (M 1-128, N/K 4096-11008) |
+| `gemm_bench_s8_sym_quant.yaml` | s8×s8 symmetric quantization | Symmetric INT8 perf with GroupScale pre-op + RELU, f32/bf16 output | Small (M 1-32, N/K 32-64) |
+| `gemm_bench_u8s8s32os32_config.yaml` | u8×s8→s32 VNNI (JIT) kernels | Integer VNNI kernel selection & throughput, incl. fringe/stride cases | Small to large (1-4096) |
+| `gemm_bench_woq_config.yaml` | Weight-only quantization (4-bit weights) | bf16 activations × s4/u4 weights (symmetric & asymmetric) performance | Small (M 1-32, N/K 32-64) |
 | `gemm_bench_f32_exhaustive_config.yaml` | Comprehensive parameter sweep | Thorough performance analysis | Mixed sizes (1-1000) |
 | `gemm_bench_llm_config.yaml` | Large Language Model dimensions | Real-world AI workloads | LLM-specific dimensions |
+| `batch_gemm_bench_config.yaml` | F32 batched (grouped) GEMM | Batched GEMM performance via the `bench_batch_gemm` driver | Medium (M 32-384, N/K 1024) |
 
 ### Detailed Configuration Descriptions
 
@@ -228,6 +233,42 @@ The `bench/configs/` directory contains predefined benchmark configurations opti
 - **Coverage**: Multiple quantized data type combinations
 - **Variants**: u8s8s32, s8s8s32 with various output types (s32, s8, u8, f32, bf16)
 
+**BF16×S8 Post-Operations Configuration**
+```bash
+./bench/bench_gemm -f bench/configs/gemm_bench_bf16s8_postops_config.yaml
+```
+- **Purpose**: Mixed bf16/s8 GEMM with fused post-operation performance
+- **Coverage**: A_Quant baseline, A_Quant + GELU-TANH, A_Quant + RELU, and chained A_Quant + GELU-TANH + Scale
+- **Data Types**: A=bf16, B=s8, output f32, accumulator s32
+- **Dimensions**: M 1-128, N/K 4096 and 11008 (LLM FFN shapes)
+
+**S8 Symmetric Quantization Configuration**
+```bash
+./bench/bench_gemm -f bench/configs/gemm_bench_s8_sym_quant.yaml
+```
+- **Purpose**: Symmetric INT8 quantization performance
+- **Coverage**: GroupScale pre-operation (group sizes 0-64) + RELU post-operation
+- **Data Types**: A=s8, B=s8, accumulator s32, output f32 and bf16
+- **Dimensions**: Small matrices (M 1-32, N/K 32-64) to exercise fringe kernels
+
+**U8S8S32 VNNI (JIT) Configuration**
+```bash
+./bench/bench_gemm -f bench/configs/gemm_bench_u8s8s32os32_config.yaml
+```
+- **Purpose**: u8×s8→s32 VNNI JIT kernel selection and throughput
+- **Coverage**: Small/medium/large matrices, VNNI remainder edge cases, prime dimensions, and transpose/stride variations
+- **Data Types**: A=u8, B=s8, output s32, accumulator s32
+- **Dimensions**: 1-4096 (MR=6 / NR=64 / VNNI-group-4 aligned values and remainders)
+
+**Weight-Only Quantization (WOQ) Configuration**
+```bash
+./bench/bench_gemm -f bench/configs/gemm_bench_woq_config.yaml
+```
+- **Purpose**: Weight-only quantization (4-bit weights) performance
+- **Coverage**: Symmetric WOQ (s4, scale only) and asymmetric WOQ (u4, scale + zero-point), with RELU post-op and reordered B
+- **Data Types**: A=bf16, B=s4/u4, output f32, accumulator f32
+- **Dimensions**: Small matrices (M 1-32, N/K 32-64)
+
 **F32 Exhaustive Configuration**
 ```bash
 ./bench/bench_gemm -f bench/configs/gemm_bench_f32_exhaustive_config.yaml
@@ -244,6 +285,16 @@ The `bench/configs/` directory contains predefined benchmark configurations opti
 - **Coverage**: Actual dimensions from popular LLM architectures
 - **Data Types**: F32, BF16, and quantized variants
 - **Batch Sizes**: 1-8192 to simulate different inference scenarios
+
+**Batch GEMM Configuration**
+```bash
+./bench/bench_batch_gemm -f bench/configs/batch_gemm_bench_config.yaml
+```
+- **Purpose**: Batched (grouped) GEMM performance using the `bench_batch_gemm` driver
+- **Coverage**: BERT-Large sequence-length shapes (128/256/384) plus a small-batch 32×32×32 case, group size 16
+- **Data Types**: F32 (A/B/C/accumulator)
+- **Dimensions**: M 32-384, N=K=1024 (plus 32×32×32)
+- See the [Batch GEMM Guide](Batch-GEMM-Guide) for details on the batched API.
 
 ### Configuration Selection Guidelines
 
@@ -262,86 +313,6 @@ The `bench/configs/` directory contains predefined benchmark configurations opti
 **For Production Validation**:
 - Use `gemm_bench_llm_config.yaml` for real-world performance validation
 - Run with multiple repetitions for statistical significance
-
-# Chapter 4: Deprecated Features
-
-**⚠️ DEPRECATION NOTICE**: The classic benchmark infrastructure described in this chapter is deprecated and will be removed in future versions of AOCL-DLP. Please migrate to the Google Benchmark framework with YAML configuration for all new benchmarking needs.
-
-## Classic Benchmark Infrastructure (bench_lpgemm)
-
-**Status**: DEPRECATED - This infrastructure is being phased out in favor of Google Benchmark with YAML configuration.
-
-The legacy classic benchmark system provided two modes of operation using text-based input files and command-line parameters.
-
-### Performance Mode (Deprecated)
-
-**Status**: DEPRECATED - Use Google Benchmark instead.
-
-Performance mode focused exclusively on measuring execution time and throughput without correctness validation.
-
-```bash
-./build/bench/classic/bench_lpgemm -m p -n 50 -i bench/classic/bench_input.txt
-```
-
-**Parameters:**
-- `-m p`: Enables performance mode
-- `-n 50`: Number of iterations for statistical accuracy
-- `-i`: Input configuration file path
-
-### Accuracy Mode (Deprecated)
-
-**Status**: DEPRECATED - Use Google Testing instead refer [DLP-Testing.md](DLP-Testing).
-
-Accuracy mode combined performance measurement with correctness validation against reference implementations.
-
-```bash
-./build/bench/classic/bench_lpgemm -m a -i bench/classic/bench_input.txt
-```
-
-**Parameters:**
-- `-m a`: Enables accuracy mode (benchmarking + correctness validation)
-- `-i`: Input configuration file path
-
-### Classic Input File Format (Deprecated)
-
-**Status**: DEPRECATED - Use YAML configuration instead.
-
-The classic system used text-based input files with the following format:
-```
-<storage> <transA> <transB> <transC> <layout> <M> <N> <K> <LDA> <LDB> <LDC> <datatype>:<postops>
-```
-
-**Example:**
-```
-r n n n r 121 1 1601 1601 1 1 f32f32f32of32:bias=na,matrix_mul=na
-r n n n r 12 108 16 16 108 108 bf16bf16f32of32:bias=na,matrix_mul=na
-```
-
-### Migration from Classic to Modern Benchmarking
-
-**For Performance Benchmarking:**
-```bash
-# Old approach (deprecated)
-./build/bench/classic/bench_lpgemm -m p -n 50 -i bench/classic/bench_input.txt
-
-# New approach (recommended)
-./bench/bench_gemm -f bench/configs/gemm_bench_f32_basic_config.yaml --benchmark_repetitions=50
-```
-
-**For Correctness Validation:**
-```bash
-# Old approach (deprecated)
-./build/bench/classic/bench_lpgemm -m a -i bench/classic/bench_input.txt
-
-# New approach (recommended)
-# Use testing framework instead
-ctest --output-on-failure
-```
-
-**For Custom Configurations:**
-- Convert text-based input files to YAML format
-- Use the comprehensive YAML parameter system instead of limited text format
-- Reference existing configurations in `bench/configs/` as templates
 
 # Appendix: Advanced Benchmarking Topics
 
@@ -405,7 +376,7 @@ export OMP_PLACES=cores
 export OMP_NUM_THREADS=128
 
 # Force optimal instruction set if needed
-export AOCL_ENABLE_INSTRUCTIONS=avx512
+export AOCL_DLP_ENABLE_INSTRUCTIONS=avx512
 ```
 
 ### Memory and Cache Considerations

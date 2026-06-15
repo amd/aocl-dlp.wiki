@@ -34,7 +34,18 @@ Compiled examples are in `build/examples/classic/`.
 |---------|-------------|-------------|
 | [`simple_gemm_with_bias.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_with_bias.c) | GEMM with fused bias addition | `dlp_metadata_t`, BIAS post-op |
 | [`simple_gemm_with_relu.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_with_relu.c) | GEMM with fused ReLU activation | ELTWISE post-op, RELU |
+| [`simple_gemm_with_mish.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_with_mish.c) | F32 GEMM with fused Mish activation | `aocl_gemm_f32f32f32of32`, ELTWISE post-op, `MISH` algo_type |
 | [`post_ops_combinations.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/post_ops_combinations.c) | Multiple chained post-operations | Chaining BIAS + ELTWISE, seq_vector |
+
+### Quantization
+
+| Example | Description | Key concepts |
+|---------|-------------|-------------|
+| [`quantization.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/quantization.c) | Symmetric quantization workflow | `DLP_SYMM_STAT_QUANT`, sym_quant APIs |
+| [`simple_gemm_s8_sym_quant.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_s8_sym_quant.c) | s8 x s8 -> f32 GEMM with symmetric static quantization | `aocl_gemm_s8s8s32of32_sym_quant`, `post_op_grp` scales, group_size |
+| [`simple_gemm_per_token_quant.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_per_token_quant.c) | W8A8 s8 x s8 GEMM with per-token (PerM) A dequant, incl. n=1 decoder path | `aocl_gemm_s8s8s32of32`, SCALE post-op, `DLP_PARAM_DIM_PER_TOKEN` |
+| [`simple_gemm_bf16s4.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_bf16s4.c) | BF16 activations x s4 weights, symmetric weight-only quantization (WOQ) | `aocl_gemm_bf16s4f32of32`, `aocl_reorder_bf16s4f32of32`, `pre_ops->b_scl` |
+| [`simple_gemm_bf16u4.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/simple_gemm_bf16u4.c) | BF16 activations x u4 weights, asymmetric WOQ with B zero-point | `aocl_gemm_bf16u4f32of32`, `pre_ops` b_scl + b_zp |
 
 ### Batch & Advanced
 
@@ -42,7 +53,6 @@ Compiled examples are in `build/examples/classic/`.
 |---------|-------------|-------------|
 | [`batch_gemm.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/batch_gemm.c) | Batch GEMM for multiple matrices | `aocl_batch_gemm_*`, group_count |
 | [`matrix_reorder.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/matrix_reorder.c) | Pre-reorder weights for repeated use | `aocl_reorder_*`, mem_format_b = 'R' |
-| [`quantization.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/quantization.c) | Symmetric quantization workflow | `DLP_SYMM_STAT_QUANT`, sym_quant APIs |
 | [`eltwise_ops.c`](https://github.com/amd/aocl-dlp/blob/dev/examples/classic/eltwise_ops.c) | Standalone element-wise operations | `aocl_gemm_eltwise_ops_*` |
 
 ### Multi-Instance & Utilities

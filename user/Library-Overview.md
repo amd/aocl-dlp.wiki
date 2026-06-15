@@ -87,9 +87,13 @@ AOCL-DLP leverages AMD CPU features through runtime detection:
 | AVX512 | AMD Zen4+ | Wider vectors, bf16 x s4/u4 |
 | AVX512_VNNI | AMD Zen4+ | Accelerated integer GEMM |
 | AVX512_BF16 | AMD Zen4+ | Native bfloat16 operations |
-| AVX512_FP16 | AMD Zen5+ | Native half-precision GEMM |
+| AVX512_FP16 | AMD Zen5+ | Native half-precision (FP16) GEMM |
 
-The library automatically selects the best available kernel. You can override this with the `AOCL_ENABLE_INSTRUCTIONS` environment variable -- see [Environment Variables](Environment).
+AMD Zen6 is detected as a distinct architecture and shares the Zen5 AVX-512 / FP16 ISA family, so it runs the same kernels as Zen5. Set `AOCL_DLP_ENABLE_INSTRUCTIONS=zen6` to select it explicitly.
+
+Half-precision (`f16`) is not limited to the native FP16 path: the integer GEMMs `u8s8s32of16` and `s8s8s32of16` can emit `f16` output on AVX512_VNNI, and FP16 *weights* are supported through the mixed `f32f16f32of32` GEMM (F32 activations x FP16 B), which runs on baseline AVX-512 and does not require AVX512_FP16.
+
+The library automatically selects the best available kernel. You can override this with the `AOCL_DLP_ENABLE_INSTRUCTIONS` environment variable -- see [Environment Variables](Environment).
 
 ## Threading Model
 

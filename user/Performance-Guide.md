@@ -62,17 +62,17 @@ numactl --cpunodebind=0 --membind=0 \
 ## Architecture-Specific Optimization
 
 ### Instruction Set Selection
-Force optimal instruction sets using `AOCL_ENABLE_INSTRUCTIONS`:
+Force optimal instruction sets using `AOCL_DLP_ENABLE_INSTRUCTIONS`:
 
 ```bash
 # For Zen4+ processors with AVX512 support
-export AOCL_ENABLE_INSTRUCTIONS=avx512
+export AOCL_DLP_ENABLE_INSTRUCTIONS=avx512
 
 # For Zen3 processors  
-export AOCL_ENABLE_INSTRUCTIONS=zen3
+export AOCL_DLP_ENABLE_INSTRUCTIONS=zen3
 
 # For Zen2 processors
-export AOCL_ENABLE_INSTRUCTIONS=zen2
+export AOCL_DLP_ENABLE_INSTRUCTIONS=zen2
 ```
 
 ### Quantized Operations
@@ -125,7 +125,7 @@ export AOCL_ENABLE_INSTRUCTIONS=zen2
 - Use `htop` or `top` to monitor thread count and CPU usage
 - Monitor NUMA topology with `numastat` and `lstopo`
 - Profile with tools like `perf` for detailed performance analysis
-- Enable DLP logging: `export AOCL_ENABLE_LPGEMM_LOGGER=1`
+- Enable DLP logging: `export AOCL_DLP_ENABLE_LOGGER=1`
 
 ## Common Performance Pitfalls
 
