@@ -192,13 +192,13 @@ aocl_gemm_f32f32f32of32('R', 'N', 'N', m, n, k,
 dlp_thread_set_num_threads(8);
 ```
 
-For complete API documentation, see **[API Reference](https://amd.github.io/aocl-dlp/api/)** and **[GEMM-Guide](GEMM-Guide)**.
+For complete API documentation, see **[API Reference](https://amd.github.io/aocl-dlp/)** and **[GEMM-Guide](GEMM-Guide)**.
 
 ## Need More Help?
 
 - **[Integration Guide](Integration-Guide)** - Comprehensive integration reference
 - **[FAQ](FAQ)** - Frequently asked questions
-- **[API Documentation](https://amd.github.io/aocl-dlp/api/)** - Complete API reference
+- **[API Documentation](https://amd.github.io/aocl-dlp/)** - Complete API reference
 - **[BUILD.md](https://github.com/amd/aocl-dlp/blob/dev/BUILD.md)** - Build system documentation
 
 ---

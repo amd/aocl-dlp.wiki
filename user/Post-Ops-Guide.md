@@ -297,4 +297,4 @@ meta.num_eltwise = 1;
 - **[Eltwise Guide](Eltwise-Guide)** -- Standalone element-wise ops (not fused with GEMM)
 - **[Quantization Guide](Quantization-Guide)** -- Scale/zero-point setup for quantized workflows
 - **[Examples](Examples-and-Tutorials)** -- `simple_gemm_with_bias.c`, `simple_gemm_with_relu.c`, `post_ops_combinations.c`
-- **[API Reference](https://amd.github.io/aocl-dlp/api/post_ops/index.html)** -- Generated struct documentation
+- **[API Reference](https://amd.github.io/aocl-dlp/api/gemm/post_ops.html)** -- Generated struct documentation

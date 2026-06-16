@@ -29,5 +29,5 @@
 
 **Reference**
 - [FAQ](FAQ)
-- [API Docs (Sphinx)](https://amd.github.io/aocl-dlp/api/)
+- [API Docs (Sphinx)](https://amd.github.io/aocl-dlp/)
 - [Source Code](https://github.com/amd/aocl-dlp)

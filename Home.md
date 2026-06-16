@@ -39,7 +39,7 @@ AOCL-DLP (AMD Optimizing CPU Libraries - Deep Learning Primitives) is a high-per
 ## Reference
 
 - **[FAQ](FAQ)** -- Common questions about threading, linking, data types, and performance
-- **[API Reference (Sphinx)](https://amd.github.io/aocl-dlp/api/)** -- Full generated API documentation
+- **[API Reference (Sphinx)](https://amd.github.io/aocl-dlp/)** -- Full generated API documentation
 
 ## Project Links
 

@@ -10,7 +10,7 @@ End-to-end flow for using AOCL-DLP APIs effectively.
 
 ## 2) Post-Operations Setup
 - Initialize and populate `dlp_metadata_t`.
-- Struct reference: [dlp_metadata_t](https://amd.github.io/aocl-dlp/api/post_ops/index.html#_CPPv414dlp_metadata_t)
+- Struct reference: [dlp_metadata_t](https://amd.github.io/aocl-dlp/api/gemm/post_ops.html#_CPPv414dlp_metadata_t)
 
 ## 3) Compute
 - Single GEMM: [GEMM API Reference](https://amd.github.io/aocl-dlp/api/gemm/)

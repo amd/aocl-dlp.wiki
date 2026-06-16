@@ -145,7 +145,7 @@ Google Benchmark uses the same YAML parser as the testing framework, providing c
 
 ## Chapter 3.1: Benchmark YAML Structure
 
-Benchmark YAML files follow the same structure as test configurations. For complete YAML parameter documentation and syntax details, see [Chapter 3 of DLP-Testing.md](DLP-Testing.md#chapter-3-introduction-to-yaml-configuration).
+Benchmark YAML files follow the same structure as test configurations. For complete YAML parameter documentation and syntax details, see [Chapter 3 of DLP-Testing](DLP-Testing#chapter-3-introduction-to-yaml-configuration).
 
 ### Basic Structure
 

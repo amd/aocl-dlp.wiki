@@ -823,7 +823,7 @@ perf stat -e cache-references,cache-misses ./my_app
 
 ## Additional Resources
 
-- **[API Reference](https://amd.github.io/aocl-dlp/api/)** - Complete API documentation
+- **[API Reference](https://amd.github.io/aocl-dlp/)** - Complete API documentation
 - **[GEMM Guide](GEMM-Guide)** - GEMM operation details
 - **[Post-Ops Guide](Post-Ops-Guide)** - Post-operation fusion
 - **[Performance Guide](Performance-Guide)** - Performance optimization tips

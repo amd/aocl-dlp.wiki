@@ -123,4 +123,4 @@ dlp_version_query(&major, &minor, &patch);
 - **[GEMM Guide](GEMM-Guide)** -- Data types, parameters, reordering
 - **[Post-Ops Guide](Post-Ops-Guide)** -- Fused post-operations
 - **[Quick Start](Quick-Start)** -- Build and run your first program
-- **[API Reference](https://amd.github.io/aocl-dlp/api/)** -- Generated docs
+- **[API Reference](https://amd.github.io/aocl-dlp/)** -- Generated docs
